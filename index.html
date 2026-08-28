@@ -64,6 +64,37 @@ canvas { border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); touch-actio
 .modal p { font-size: 14px; color: #666; margin-bottom: 20px; white-space: pre-line; }
 .modal .btn { margin: 0 4px; }
 
+/* Minesweeper */
+#minesweeper { background: #f5f0e8; }
+.ms-top-bar { width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; padding: 12px 12px; }
+.ms-back { font-size: 13px; color: #a08060; cursor: pointer; }
+.ms-info { display: flex; gap: 14px; font-size: 14px; font-weight: 600; color: #5a3e28; }
+.ms-restart { background: none; border: 1.5px solid #d4c4b0; border-radius: 50%; width: 30px; height: 30px; font-size: 15px; color: #a08060; cursor: pointer; }
+.ms-flag-toggle { background: none; border: 1.5px solid #d4c4b0; border-radius: 8px; width: 36px; height: 30px; font-size: 15px; cursor: pointer; }
+.ms-flag-toggle.active { background: #ffe0b2; border-color: #e67e22; }
+.ms-board { display: inline-grid; gap: 1px; background: #c0b0a0; border: 3px solid #c0b0a0; border-radius: 6px; overflow: hidden; }
+.ms-cell { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: #d8cfc0; cursor: pointer; border: none; padding: 0; }
+.ms-cell:active { background: #c8bfb0; }
+.ms-cell.revealed { background: #efe8dc; cursor: default; }
+.ms-cell.mine-hit { background: #f44336; }
+.ms-cell.flagged { background: #d8cfc0; }
+.ms-cell[data-n="1"] { color: #2196F3; }
+.ms-cell[data-n="2"] { color: #4CAF50; }
+.ms-cell[data-n="3"] { color: #f44336; }
+.ms-cell[data-n="4"] { color: #673AB7; }
+.ms-cell[data-n="5"] { color: #795548; }
+.ms-cell[data-n="6"] { color: #009688; }
+.ms-cell[data-n="7"] { color: #333; }
+.ms-cell[data-n="8"] { color: #888; }
+.ms-how { max-width: 400px; font-size: 11px; color: #b0a090; text-align: center; margin-top: 10px; line-height: 1.8; }
+.ms-how b { color: #8a7a6a; }
+.ms-over-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
+.ms-over-overlay.active { display: flex; }
+.ms-over-box { background: #fff; border-radius: 20px; padding: 28px 24px; text-align: center; max-width: 260px; width: 85%; }
+.ms-over-box h2 { font-size: 20px; color: #5a3e28; margin-bottom: 8px; }
+.ms-over-box p { font-size: 13px; color: #a08060; margin-bottom: 16px; white-space: pre-line; }
+.ms-best { font-size: 11px; color: #e67e22; margin-top: 4px; }
+
 /* Watermelon */
 #watermelon { background: #fef9f0; }
 .wm-top-bar { width: 100%; max-width: 320px; display: flex; justify-content: space-between; align-items: center; padding: 14px 8px; }
@@ -106,6 +137,11 @@ canvas { border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); touch-actio
       <div class="icon">⚪</div>
       <h2>围棋</h2>
       <p>9×9 / 19×19 棋盘</p>
+    </div>
+    <div class="game-card" onclick="showScreen('minesweeper-mode')">
+      <div class="icon">💣</div>
+      <h2>扫雷</h2>
+      <p>经典扫雷</p>
     </div>
     <div class="game-card" onclick="showScreen('watermelon')">
       <div class="icon">🍉</div>
@@ -196,6 +232,51 @@ canvas { border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); touch-actio
     <button class="btn" id="go-pass-btn" onclick="goPass()">停一手</button>
     <button class="btn" id="go-undo-btn" onclick="goUndo()">悔棋</button>
     <button class="btn primary" onclick="goRestart()">重新开始</button>
+  </div>
+</div>
+
+<div id="minesweeper-mode" class="screen mode-screen">
+  <div class="mode-title">扫雷 - 选择难度</div>
+  <div class="mode-card" onclick="startMinesweeper(9,9,10)">
+    <div class="mode-icon">😊</div>
+    <h3>简单</h3>
+    <p>9×9，10 颗雷</p>
+    <p class="ms-best" id="ms-best-9x9"></p>
+  </div>
+  <div class="mode-card" onclick="startMinesweeper(16,16,40)">
+    <div class="mode-icon">🔥</div>
+    <h3>困难</h3>
+    <p>16×16，40 颗雷</p>
+    <p class="ms-best" id="ms-best-16x16"></p>
+  </div>
+  <button class="btn mode-back" onclick="showHome()">← 返回首页</button>
+</div>
+
+<div id="minesweeper" class="screen" style="justify-content:flex-start; padding-top:0;">
+  <div class="ms-top-bar">
+    <a class="ms-back" onclick="showHome()">← 首页</a>
+    <div class="ms-info">
+      <span id="ms-mines">💣 剩余: 10</span>
+      <span id="ms-timer">⏱ 0s</span>
+    </div>
+    <button class="ms-flag-toggle" id="ms-flag-toggle" onclick="toggleFlagMode()">🚩</button>
+    <button class="ms-restart" onclick="msRestart()">↺</button>
+  </div>
+  <div class="ms-board" id="ms-board"></div>
+  <div class="ms-how">
+    <b>操作方式</b><br>
+    点击：翻开格子<br>
+    长按：标旗 🚩 / 取消标旗<br>
+    点击已翻开数字：周围旗数=数字时，自动翻开剩余格子<br>
+    <b>规则</b><br>
+    数字 = 周围8格中的雷数 · 翻开所有安全格即胜利
+  </div>
+  <div class="ms-over-overlay" id="ms-over">
+    <div class="ms-over-box">
+      <h2 id="ms-over-title">💣 踩雷了</h2>
+      <p id="ms-over-msg"></p>
+      <button class="btn primary" onclick="msRestart()">再来一局</button>
+    </div>
   </div>
 </div>
 
@@ -901,6 +982,222 @@ const GoGame = (() => {
 
 window.addEventListener('resize', () => { GomokuGame.init(); GoGame.init(); });
 
+// ==================== MINESWEEPER ====================
+const MSGame = (() => {
+  let rows, cols, mineCount, board, revealed, flagged, gameOver, won, firstClick, timerVal, timerInterval;
+
+  function init(r, c, m) {
+    rows = r; cols = c; mineCount = m;
+    board = []; revealed = []; flagged = [];
+    gameOver = false; won = false; firstClick = true;
+    timerVal = 0;
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById('ms-over').classList.remove('active');
+    document.getElementById('ms-mines').textContent = '💣 剩余: ' + mineCount;
+    document.getElementById('ms-timer').textContent = '⏱ 0s';
+
+    for (let i = 0; i < rows; i++) {
+      board[i] = []; revealed[i] = []; flagged[i] = [];
+      for (let j = 0; j < cols; j++) { board[i][j] = 0; revealed[i][j] = false; flagged[i][j] = false; }
+    }
+
+    // Adjust cell size for mobile
+    const maxW = Math.min(window.innerWidth - 24, 400);
+    const cellSize = Math.min(32, Math.floor(maxW / cols));
+
+    const boardEl = document.getElementById('ms-board');
+    boardEl.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+    boardEl.innerHTML = '';
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < cols; j++) {
+        const cell = document.createElement('button');
+        cell.className = 'ms-cell';
+        cell.style.width = cellSize + 'px';
+        cell.style.height = cellSize + 'px';
+        cell.style.fontSize = Math.max(11, cellSize - 18) + 'px';
+        cell.dataset.r = i; cell.dataset.c = j;
+        cell.addEventListener('contextmenu', e => e.preventDefault());
+        let pressTimer = null, didLongPress = false, touchMoved = false;
+        cell.addEventListener('touchstart', e => {
+          touchMoved = false; didLongPress = false;
+          pressTimer = setTimeout(() => { didLongPress = true; toggleFlag(i, j); }, 400);
+        }, {passive: true});
+        cell.addEventListener('touchmove', () => { touchMoved = true; clearTimeout(pressTimer); }, {passive: true});
+        cell.addEventListener('touchend', e => {
+          e.preventDefault();
+          clearTimeout(pressTimer);
+          if (!didLongPress && !touchMoved) clickCell(i, j);
+        });
+        cell.addEventListener('mousedown', e => {
+          if (e.button !== 0) return;
+          didLongPress = false;
+          pressTimer = setTimeout(() => { didLongPress = true; toggleFlag(i, j); }, 400);
+        });
+        cell.addEventListener('mouseup', e => {
+          if (e.button !== 0) return;
+          clearTimeout(pressTimer);
+          if (!didLongPress) clickCell(i, j);
+        });
+        cell.addEventListener('mouseleave', () => { clearTimeout(pressTimer); });
+        boardEl.appendChild(cell);
+      }
+    }
+  }
+
+  function placeMines(excludeR, excludeC) {
+    let placed = 0;
+    while (placed < mineCount) {
+      const r = Math.floor(Math.random() * rows);
+      const c = Math.floor(Math.random() * cols);
+      if (board[r][c] === -1) continue;
+      if (Math.abs(r - excludeR) <= 1 && Math.abs(c - excludeC) <= 1) continue;
+      board[r][c] = -1; placed++;
+    }
+    // Calculate numbers
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < cols; j++) {
+        if (board[i][j] === -1) continue;
+        let count = 0;
+        for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+          const ni = i+di, nj = j+dj;
+          if (ni >= 0 && ni < rows && nj >= 0 && nj < cols && board[ni][nj] === -1) count++;
+        }
+        board[i][j] = count;
+      }
+    }
+  }
+
+  function getCell(r, c) { return document.getElementById('ms-board').children[r * cols + c]; }
+
+  function reveal(r, c) {
+    if (gameOver || flagged[r][c] || revealed[r][c]) return;
+    if (firstClick) { firstClick = false; placeMines(r, c); startTimer(); }
+
+    if (board[r][c] === -1) {
+      // Hit mine
+      gameOver = true;
+      revealed[r][c] = true;
+      getCell(r, c).classList.add('revealed', 'mine-hit');
+      getCell(r, c).textContent = '💣';
+      revealAllMines();
+      endGame(false);
+      return;
+    }
+
+    // Flood fill
+    const queue = [[r, c]];
+    while (queue.length) {
+      const [cr, cc] = queue.shift();
+      if (cr < 0 || cr >= rows || cc < 0 || cc >= cols) continue;
+      if (revealed[cr][cc] || flagged[cr][cc]) continue;
+      revealed[cr][cc] = true;
+      const cell = getCell(cr, cc);
+      cell.classList.add('revealed');
+      if (board[cr][cc] > 0) {
+        cell.textContent = board[cr][cc];
+        cell.dataset.n = board[cr][cc];
+      } else {
+        for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+          if (di === 0 && dj === 0) continue;
+          queue.push([cr+di, cc+dj]);
+        }
+      }
+    }
+    checkWin();
+  }
+
+  function toggleFlag(r, c) {
+    if (gameOver || revealed[r][c]) return;
+    flagged[r][c] = !flagged[r][c];
+    const cell = getCell(r, c);
+    cell.textContent = flagged[r][c] ? '🚩' : '';
+    cell.classList.toggle('flagged', flagged[r][c]);
+    const flagCount = flagged.flat().filter(Boolean).length;
+    document.getElementById('ms-mines').textContent = '💣 剩余: ' + (mineCount - flagCount);
+  }
+
+  function revealAllMines() {
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+      if (board[i][j] === -1 && !revealed[i][j]) {
+        getCell(i, j).textContent = '💣';
+        getCell(i, j).classList.add('revealed');
+      }
+    }
+  }
+
+  let flagMode = false;
+
+  function clickCell(r, c) {
+    if (flagMode && !revealed[r][c]) { toggleFlag(r, c); return; }
+    if (revealed[r][c]) { chord(r, c); return; }
+    reveal(r, c);
+  }
+
+  function chord(r, c) {
+    if (gameOver || !revealed[r][c] || board[r][c] <= 0) return;
+    let adjFlags = 0;
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      const ni = r+di, nj = c+dj;
+      if (ni >= 0 && ni < rows && nj >= 0 && nj < cols && flagged[ni][nj]) adjFlags++;
+    }
+    if (adjFlags === board[r][c]) {
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        const ni = r+di, nj = c+dj;
+        if (ni >= 0 && ni < rows && nj >= 0 && nj < cols && !flagged[ni][nj] && !revealed[ni][nj]) {
+          reveal(ni, nj);
+        }
+      }
+    }
+  }
+
+  function checkWin() {
+    let unrevealedSafe = 0;
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+      if (board[i][j] !== -1 && !revealed[i][j]) unrevealedSafe++;
+    }
+    if (unrevealedSafe === 0) { gameOver = true; won = true; endGame(true); }
+  }
+
+  function startTimer() {
+    timerInterval = setInterval(() => { timerVal++; document.getElementById('ms-timer').textContent = '⏱ ' + timerVal + 's'; }, 1000);
+  }
+
+  function endGame(win) {
+    if (timerInterval) clearInterval(timerInterval);
+    document.getElementById('ms-over-title').textContent = win ? '🎉 恭喜通关！' : '💣 踩雷了';
+    let msg = win ? `用时 ${timerVal} 秒` : '再试一次吧';
+    if (win) {
+      const key = `ms_best_${rows}x${cols}`;
+      const best = localStorage.getItem(key);
+      if (!best || timerVal < parseInt(best)) {
+        localStorage.setItem(key, timerVal);
+        msg += '\n🏆 新纪录！';
+      } else {
+        msg += `\n最佳: ${best} 秒`;
+      }
+    }
+    document.getElementById('ms-over-msg').textContent = msg;
+    document.getElementById('ms-over').classList.add('active');
+  }
+
+  function toggleFlagSwitch() {
+    flagMode = !flagMode;
+    document.getElementById('ms-flag-toggle').classList.toggle('active', flagMode);
+  }
+
+  return { init, toggleFlag: toggleFlagSwitch };
+})();
+
+let msRows = 9, msCols = 9, msMines = 10;
+function startMinesweeper(r, c, m) {
+  msRows = r; msCols = c; msMines = m;
+  showScreen('minesweeper');
+  MSGame.init(r, c, m);
+}
+function msRestart() { document.getElementById('ms-over').classList.remove('active'); document.getElementById('ms-flag-toggle').classList.remove('active'); MSGame.init(msRows, msCols, msMines); }
+function toggleFlagMode() { MSGame.toggleFlag(); }
+
 // ==================== WATERMELON ====================
 const WMGame = (() => {
   const FRUITS = [
@@ -1076,6 +1373,12 @@ const origShowScreen = showScreen;
 showScreen = function(id) {
   origShowScreen(id);
   if (id === 'watermelon') WMGame.start();
+  if (id === 'minesweeper-mode') {
+    const b1 = localStorage.getItem('ms_best_9x9');
+    const b2 = localStorage.getItem('ms_best_16x16');
+    document.getElementById('ms-best-9x9').textContent = b1 ? `🏆 最佳: ${b1}s` : '';
+    document.getElementById('ms-best-16x16').textContent = b2 ? `🏆 最佳: ${b2}s` : '';
+  }
 };
 </script>
 </body>
